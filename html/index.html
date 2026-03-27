@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,  initial-scale=1.0">
+  <title>TAROT</title>
+  <!-- css연결 -->
+  <link rel="stylesheet" href="css/font.css">
+  <link rel="stylesheet" href="css/mode.css">
+  <link rel="stylesheet" href="css/style.css" />
+  <!-- 파비콘 -->
+  <link rel="icon" href="./image/icon/favicon.ico" type="image/x-icon" sizes="16x16" />
+
+  <!-- 구글폰트 cdn 주소(아이콘) -->
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+
+  <!-- 폰트어썸 CDN 주소(아이콘)-->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+
+  <!-- 구글 폰트 LINK -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Almendra+SC&display=swap" rel="stylesheet">
+
+</head>
+
+<body>
+  <input type="checkbox" id="modeToggle" hidden>
+
+  <div id="wrap">
+    <header>
+      <nav>
+        <label for="modeToggle" class="mode">
+          <span class="glassBall">
+            <span class="inner">
+              <span class="text text1">1.Pick three cards</span>
+              <span class="text text2">2.Turn over three cards</span>
+            </span>
+          </span>
+        </label>
+      </nav>
+
+      <div id="menuToggle">
+        <div id="menu">
+          <a data-count="3"><span>3-card</span></a>
+          <a data-count="6"><span>coming soon: 6-card</span></a>
+          <a data-count="12"><span>coming soon: 12-card</span></a>
+          <a data-count="1"><span>coming soon: Inner feelings</span></a>
+          <a data-count="10"><span>coming soon: Celtic Cross</span></a>
+        </div>
+        <div id="menuBtn">
+          <div class="menuText">menu</div>
+        </div>
+      </div>
+
+    </header>
+    <main>
+      <article class="mainView">
+        <section id="cardList"></section>
+        <section id="result">
+          <div>
+            <p class="cardInfo"></p>
+            <p class="cardIn"></p>
+          </div>
+          <div>
+            <p class="cardInfo"></p>
+            <p class="cardIn"></p>
+          </div>
+          <div>
+            <p class="cardInfo"></p>
+            <p class="cardIn"></p>
+          </div>
+          <button id="shuffleBtn" type="button">shuffle</button>
+        </section>
+      </article>
+    </main>
+
+    <footer>
+      <div id="footer">
+        <p id="e--mail">ssuummiioo@gmail.com</p>
+      </div>
+    </footer>
+
+  </div>
+
+  <script>
+
+    document.addEventListener('DOMContentLoaded', () => {
+
+      const cardContainer = document.getElementById('cardList');
+
+      const resultSlots = document.querySelectorAll('#result div');
+
+      const shuffleBtn = document.getElementById('shuffleBtn');
+
+      const totalCards = 78;
+
+
+
+      const flipSound = new Audio('./sound/flip.mp3');
+
+      flipSound.volume = 0.5;
+
+
+
+      let selectedCards = [];
+
+
+
+      // 메뉴 토글 기능 추가
+
+      const menuToggle = document.getElementById('menuToggle');
+
+      const menuBtn = document.getElementById('menuBtn');
+
+
+
+      menuBtn.addEventListener('click', () => {
+
+        // active 클래스가 있으면 제거, 없으면 추가
+
+        menuToggle.classList.toggle('active');
+
+
+
+        // 버튼 텍스트 변경 (선택 사항)
+
+        const btnText = menuBtn.querySelector('.menuText');
+
+        if (menuToggle.classList.contains('active')) {
+
+          btnText.textContent = "CLOSE";
+
+        } else {
+
+          btnText.textContent = "MENU";
+
+        }
+
+      });
+
+
+
+      // 카드 초기화 및 생성 함수
+
+      function initGame() {
+
+        // 1. 기존 데이터 초기화
+
+        cardContainer.innerHTML = ''; // 화면의 카드들 삭제
+
+        selectedCards = []; // 선택된 카드 배열 비우기
+
+
+
+        // 결과창 슬롯 초기화
+
+        resultSlots.forEach(slot => {
+
+          const pTag = slot.querySelector('.cardInfo');
+
+          const spanTag = slot.querySelector('.cardIn');
+
+          const oldCard = slot.querySelector('.resultCard');
+
+          if (oldCard) oldCard.remove();
+
+          if (pTag) pTag.textContent = "";
+
+          if (spanTag) spanTag.textContent = "";
+
+        });
+
+
+
+        // 2. 카드 이미지 경로 배열 생성 및 셔플
+
+        let tarotImages = [];
+
+        for (let i = 1; i <= 78; i++) {
+
+          tarotImages.push(`image/cards/${i}.jpg`);
+
+        }
+
+
+
+        for (let i = tarotImages.length - 1; i > 0; i--) {
+
+          const j = Math.floor(Math.random() * (i + 1));
+
+          [tarotImages[i], tarotImages[j]] = [tarotImages[j], tarotImages[i]];
+
+        }
+
+
+
+        // 3. 카드 DOM 생성
+
+        for (let i = 0; i < totalCards; i++) {
+
+          const newCard = document.createElement('div');
+
+          newCard.dataset.index = i;
+
+          newCard.dataset.card = tarotImages[i];
+
+          newCard.dataset.cardIndex = tarotImages[i].match(/\d+/)[0];
+
+
+
+          // 클릭 이벤트 연결
+
+          newCard.addEventListener('click', () => handleCardClick(newCard));
+
+
+
+          cardContainer.appendChild(newCard);
+
+        }
+
+
+
+        // 4. 카드 펼치기 애니메이션 (약간의 지연시간을 주어 생성 후 실행)
+
+        setTimeout(spreadCards, 100);
+
+      }
+
+
+
+      // 카드 스프레드 함수
+
+      function spreadCards() {
+
+        const cardElements = document.querySelectorAll('#cardList div');
+
+        const totalCards = cardElements.length;
+
+        const angleStep = 100 / totalCards;
+
+
+
+        cardElements.forEach((card, i) => {
+
+          const angle = (i - totalCards / 2) * angleStep;
+
+          setTimeout(() => {
+
+            card.style.transform = `rotate(${angle}deg)`;
+
+          }, i * 3);
+
+        });
+
+      }
+
+
+
+      // 카드 클릭 핸들러
+
+      function handleCardClick(card) {
+
+        const currentRotate = card.style.transform.split(' ')[0];
+
+
+
+        if (card.classList.contains('selected')) {
+
+          card.classList.remove('selected');
+
+          card.style.transform = `${currentRotate}`;
+
+          selectedCards = selectedCards.filter(c => c !== card);
+
+          updateResult();
+
+        } else {
+
+          if (selectedCards.length < 3) {
+
+            card.classList.add('selected');
+
+            card.style.transform = `${currentRotate} translateY(60px)`;
+
+            selectedCards.push(card);
+
+            updateResult();
+
+          }
+
+        }
+
+      }
+
+
+
+
+
+
+
+      // 결과 업데이트
+
+      function updateResult() {
+
+        resultSlots.forEach(slot => {
+
+          const pTag = slot.querySelector('.cardInfo');
+
+          const spanTag = slot.querySelector('.cardIn');
+
+          const oldCard = slot.querySelector('.resultCard');
+
+          if (oldCard) oldCard.remove();
+
+          if (pTag) pTag.textContent = "";
+
+          if (spanTag) spanTag.textContent = "";
+
+        });
+
+
+
+        selectedCards.forEach((card, i) => {
+
+          const slot = resultSlots[i];
+
+          if (!slot) return;
+
+
+
+          const resultCard = document.createElement("div");
+
+          resultCard.classList.add("resultCard");
+
+
+
+          const cardIndex = card.dataset.cardIndex; // 예: "1" (바보 카드)
+
+          const cardData = tarotData[cardIndex - 1]; // "1 - 1 = 0" 즉, tarotData의 0번째 정보를 가져옴
+
+          const cardImgPath = `image/cards/${cardIndex}.jpg`; // 실제 이미지 경로 직접 생성
+
+
+
+          resultCard.addEventListener("click", (e) => {
+
+            e.stopPropagation();
+
+            if (!resultCard.classList.contains("flip")) {
+
+              flipSound.currentTime = 0;
+
+              flipSound.play();
+
+            }
+
+            resultCard.classList.toggle("flip");
+
+
+
+            const infoTag = slot.querySelector('.cardInfo');
+
+            const descTag = slot.querySelector('.cardIn');
+
+
+
+            if (resultCard.classList.contains("flip")) {
+
+              resultCard.style.backgroundImage = `url(${cardImgPath})`;
+
+              resultCard.style.transform = "rotate(0deg)";
+
+              if (cardData) {
+
+                resultCard.style.backgroundSize = "113% auto";
+
+                resultCard.style.filter = "none";
+
+                infoTag.textContent = "";
+
+                descTag.textContent = "";
+
+              }
+
+            } else {
+
+              resultCard.style.filter = "grayscale(100%)";
+
+              infoTag.innerHTML = cardData.name;
+
+              descTag.textContent = cardData.desc;
+
+            }
+
+          });
+
+          slot.appendChild(resultCard);
+
+        });
+
+      }
+
+
+
+      // 셔플 버튼 클릭 시 초기화 함수 실행
+
+      shuffleBtn.addEventListener('click', initGame);
+
+
+
+      // 처음 페이지 로드 시 실행
+
+      initGame();
+
+
+
+
+
+
+
+
+
+
+
+      const tarotData = [
+
+
+
+        /* 메이저 아르카나 */
+
+
+
+        { name: "0. The Fool", img: "image/cards/1.jpg", desc: "새로운 시작, 자유, 모험" },
+
+        { name: "I. The Magician", img: "image/cards/2.jpg", desc: "자신감, 능력 발휘" },
+
+        { name: "II. The High Priestess<br>여사제", img: "image/cards/3.jpg", desc: "직관, 비밀, 내면의 지혜" },
+
+        { name: "III. The Empress<br>여황제", img: "image/cards/4.jpg", desc: "풍요, 모성, 창조" },
+
+        { name: "IV. The Emperor<br>황제", img: "image/cards/5.jpg", desc: "권위, 질서, 책임" },
+
+        { name: "V. The Hierophant<br>교황", img: "image/cards/6.jpg", desc: "전통, 가르침, 신념" },
+
+        { name: "VI. The Lovers", img: "image/cards/7.jpg", desc: "사랑, 선택, 관계" },
+
+        { name: "VII. The Chariot", img: "image/cards/8.jpg", desc: "의지, 집중, 추진력" },
+
+        { name: "VIII. Strength", img: "image/cards/9.jpg", desc: "용기, 인내, 내적 힘" },
+
+        { name: "IX. The Hermit<br>은둔자", img: "image/cards/10.jpg", desc: "성찰, 지혜, 탐색" },
+
+        { name: "X. Wheel of Fortune", img: "image/cards/11.jpg", desc: "변화, 운명, 전환점" },
+
+        { name: "XI. Justice", img: "image/cards/12.jpg", desc: "균형, 공정, 책임" },
+
+        { name: "XII. The Hanged Man", img: "image/cards/13.jpg", desc: "희생, 관점 변화" },
+
+        { name: "XIII. Death", img: "image/cards/14.jpg", desc: "끝과 새로운 시작" },
+
+        { name: "XIV. Temperance<br>절제", img: "image/cards/15.jpg", desc: "조화, 균형, 치유" },
+
+        { name: "XV. The Devil", img: "image/cards/16.jpg", desc: "집착, 유혹, 물질" },
+
+        { name: "XVI. The Tower", img: "image/cards/17.jpg", desc: "충격, 붕괴, 변화" },
+
+        { name: "XVII. The Star", img: "image/cards/18.jpg", desc: "희망, 치유, 영감" },
+
+        { name: "XVIII. The Moon", img: "image/cards/19.jpg", desc: "환상, 불안, 잠재의식" },
+
+        { name: "XIX. The Sun", img: "image/cards/20.jpg", desc: "성공, 기쁨, 활력" },
+
+        { name: "XX. Judgement", img: "image/cards/21.jpg", desc: "각성, 부활, 평가" },
+
+        { name: "XXI. The World", img: "image/cards/22.jpg", desc: "완성, 성취, 통합" },
+
+
+
+        /* 마이너 아르카나 - 컵 */
+
+
+
+        { name: "Ace of Cups", img: "image/cards/23.jpg", desc: "새 감정, 사랑 시작" },
+
+        { name: "Two of Cups", img: "image/cards/24.jpg", desc: "파트너쉽, 유대감" },
+
+        { name: "Three of Cups", img: "image/cards/25.jpg", desc: "축하, 우정, 모임" },
+
+        { name: "Four of Cups", img: "image/cards/26.jpg", desc: "권태, 무관심, 내면 집중" },
+
+        { name: "Five of Cups", img: "image/cards/27.jpg", desc: "상실, 후회, 슬픔" },
+
+        { name: "Six of Cups", img: "image/cards/28.jpg", desc: "추억, 순수함, 과거" },
+
+        { name: "Seven of Cups", img: "image/cards/29.jpg", desc: "환상, 선택, 다양한 가능성" },
+
+        { name: "Eight of Cups", img: "image/cards/30.jpg", desc: "이별, 떠남" },
+
+        { name: "Nine of Cups", img: "image/cards/31.jpg", desc: "소원 성취, 만족" },
+
+        { name: "Ten of Cups", img: "image/cards/32.jpg", desc: "행복한 관계, 감정적 완성" },
+
+        { name: "Page of Cups", img: "image/cards/33.jpg", desc: "감정 메시지, 창의성, 순수" },
+
+        { name: "Knight of Cups", img: "image/cards/34.jpg", desc: "로맨틱 제안, 이상 추구" },
+
+        { name: "Queen of Cups", img: "image/cards/35.jpg", desc: "직관력, 공감" },
+
+        { name: "King of Cups", img: "image/cards/36.jpg", desc: "감정 통제, 안정" },
+
+
+
+        /* 펜타클 */
+
+
+
+        { name: "Ace of Pentacles", img: "image/cards/37.jpg", desc: "재물 기회" },
+
+        { name: "Two of Pentacles", img: "image/cards/38.jpg", desc: "균형 잡기, 유연성" },
+
+        { name: "Three of Pentacles", img: "image/cards/39.jpg", desc: "협업, 인정받는 기술" },
+
+        { name: "Four of Pentacles", img: "image/cards/40.jpg", desc: "소유욕, 절제" },
+
+        { name: "Five of Pentacles", img: "image/cards/41.jpg", desc: "재정 어려움" },
+
+        { name: "Six of Pentacles", img: "image/cards/42.jpg", desc: "나눔, 균형있는 교류" },
+
+        { name: "Seven of Pentacles", img: "image/cards/43.jpg", desc: "기다림" },
+
+        { name: "Eight of Pentacles", img: "image/cards/44.jpg", desc: "기술연마, 몰입" },
+
+        { name: "Nine of Pentacles", img: "image/cards/45.jpg", desc: "독립, 자립적 성공, 성취" },
+
+        { name: "Ten of Pentacles", img: "image/cards/46.jpg", desc: "부와 안정" },
+
+        { name: "Page of Pentacles", img: "image/cards/47.jpg", desc: "학습 기회" },
+
+        { name: "Knight of Pentacles", img: "image/cards/48.jpg", desc: "성실함" },
+
+        { name: "Queen of Pentacles", img: "image/cards/49.jpg", desc: "현실적 돌봄" },
+
+        { name: "King of Pentacles", img: "image/cards/50.jpg", desc: "재정 안정" },
+
+
+
+        /* 소드 */
+
+
+
+        { name: "Ace of Swords", img: "image/cards/51.jpg", desc: "진실, 결단" },
+
+        { name: "Two of Swords", img: "image/cards/52.jpg", desc: "갈등 회피" },
+
+        { name: "Three of Swords", img: "image/cards/53.jpg", desc: "상처, 이별" },
+
+        { name: "Four of Swords", img: "image/cards/54.jpg", desc: "휴식" },
+
+        { name: "Five of Swords", img: "image/cards/55.jpg", desc: "갈등" },
+
+        { name: "Six of Swords", img: "image/cards/56.jpg", desc: "이동" },
+
+        { name: "Seven of Swords", img: "image/cards/57.jpg", desc: "속임수" },
+
+        { name: "Eight of Swords", img: "image/cards/58.jpg", desc: "제한, 속박, 무력감" },
+
+        { name: "Nine of Swords", img: "image/cards/59.jpg", desc: "걱정" },
+
+        { name: "Ten of Swords", img: "image/cards/60.jpg", desc: "끝, 고통" },
+
+        { name: "Page of Swords", img: "image/cards/61.jpg", desc: "호기심, 메시지 전달" },
+
+        { name: "Knight of Swords", img: "image/cards/62.jpg", desc: "돌진" },
+
+        { name: "Queen of Swords", img: "image/cards/63.jpg", desc: "냉철함" },
+
+        { name: "King of Swords", img: "image/cards/64.jpg", desc: "권위 있는 판단" },
+
+
+
+        /* 완드 */
+
+
+
+        { name: "Ace of Wands", img: "image/cards/65.jpg", desc: "열정 시작" },
+
+        { name: "Two of Wands", img: "image/cards/66.jpg", desc: "계획" },
+
+        { name: "Three of Wands", img: "image/cards/67.jpg", desc: "확장" },
+
+        { name: "Four of Wands", img: "image/cards/68.jpg", desc: "안정, 축하" },
+
+        { name: "Five of Wands", img: "image/cards/69.jpg", desc: "경쟁" },
+
+        { name: "Six of Wands", img: "image/cards/70.jpg", desc: "승리" },
+
+        { name: "Seven of Wands", img: "image/cards/71.jpg", desc: "방어, 주도권 유지" },
+
+        { name: "Eight of Wands", img: "image/cards/72.jpg", desc: "빠른 진행" },
+
+        { name: "Nine of Wands", img: "image/cards/73.jpg", desc: "인내" },
+
+        { name: "Ten of Wands", img: "image/cards/74.jpg", desc: "부담, 과중한 책임" },
+
+        { name: "Page of Wands", img: "image/cards/75.jpg", desc: "새로운 아이디어" },
+
+        { name: "Knight of Wands", img: "image/cards/76.jpg", desc: "행동력, 자신감, 모험" },
+
+        { name: "Queen of Wands", img: "image/cards/77.jpg", desc: "따뜻함, 매력, 자신감" },
+
+        { name: "King of Wands", img: "image/cards/78.jpg", desc: "리더십, 통찰력" }
+
+
+
+      ];
+
+
+
+    });
+
+
+
+  </script>
+
+
+
+</body>

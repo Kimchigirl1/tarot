@@ -1,0 +1,23 @@
+@import url('https://fonts.googleapis.com/css2?family=Diphylleia&display=swap');
+
+.diphylleia-regular {
+    font-family: "Diphylleia", serif;
+    font-weight: 400;
+    font-style: normal;
+}
+
+/* 로컬에 있는 폰트 */
+@font-face {
+    src: url(../fonts/californian-fb-italic.ttf);
+
+    font-family: "Californian FB";
+    font-weight: 400;
+    font-style: normal;
+}
+
+/* html 링크 연결된 구글 폰트 사용법 */
+.almendra-sc-regular {
+    font-family: "Almendra SC", serif;
+    font-weight: 400;
+    font-style: normal;
+}

@@ -1,0 +1,171 @@
+/* body:has(#modeToggle:checked) #wrap {
+    background-image: url(../image/1/main-bg1.jpg);
+} */
+
+body:has(#modeToggle:checked) .mainView {
+    background-image: url(../image/1/mode-bg.png);
+}
+
+body:has(#modeToggle:checked) .glassBall {
+    box-shadow:
+        /* 하단 그림자 */
+        0 30px 50px rgb(95, 247, 214),
+        /* 내부 광택 */
+        inset 0 0 30px rgba(255, 255, 255, 0.8);
+}
+
+body:has(#modeToggle:checked) .inner {
+    background-color:
+        rgba(0, 255, 255, 0.3);
+
+    box-shadow: inset 0 0 30px white;
+}
+
+
+/* 메뉴창===================== */
+body:has(#modeToggle:checked) #menu {
+    background-color: rgba(255, 255, 255, 0.7);
+    /* border: 1px solid pink; */
+    border-right: 0px;
+    border-left: 0px;
+}
+
+body:has(#modeToggle:checked) #menu a span {
+    color: plum;
+}
+
+body:has(#modeToggle:checked) #menu a:nth-of-type(n+2) span {
+    color: slategray;
+}
+
+body:has(#modeToggle:checked) #menuBtn {
+    background-color: pink;
+    /* border: 1px solid pink; */
+    border-left: 0px;
+}
+
+body:has(#modeToggle:checked) .menuText {
+    font-weight: bold;
+    color: whitesmoke;
+    text-shadow: 0 0 2px rebeccapurple;
+}
+
+/* 카드 */
+body:has(#modeToggle:checked) .text {
+    color: rgba(255, 255, 255, 0.9);
+}
+
+body:has(#modeToggle:checked) #cardList>div {
+    background-image: url(../image/1/mode_cardback.png);
+    box-shadow: inset 0 0 1px silver,
+        0 0 5px rgba(253, 216, 188, 0.4);
+}
+
+body:has(#modeToggle:checked) #cardList div.selected:hover,
+body:has(#modeToggle:checked) #cardList div:hover {
+    box-shadow:
+        inset -5px -5px 25px rgb(136, 178, 255);
+}
+
+body:has(#modeToggle:checked) #cardList div.selected {
+    box-shadow:
+        0 0 10px paleturquoise,
+        0 0 120px paleturquoise;
+}
+
+/* =================== */
+
+body:has(#modeToggle:checked) .resultCard {
+    background-image: url(../image/1/mode_cardback.png);
+    box-shadow: inset 0 0 5px pink;
+}
+
+/* 카드정보 */
+body:has(#modeToggle:checked) .cardInfo {
+    text-shadow:
+        0px 0px 1px pink,
+        1px 1px 3px pink,
+        2px 2px 6px pink,
+        3px 3px 9px pink;
+}
+
+body:has(#modeToggle:checked) .cardIn {
+    text-shadow:
+        1px 1px 2px aliceblue,
+        -12px -2px 12px rgb(255, 174, 103),
+        -42px -2px 15px rgb(255, 174, 103),
+        2px 2px 10px rgb(255, 174, 103),
+        12px 2px 12px rgb(255, 174, 103),
+        42px 2px 15px rgb(255, 174, 103),
+        52px 2px 15px rgb(255, 174, 103),
+        62px 2px 17px rgb(255, 174, 103),
+        82px 2px 30px rgb(255, 174, 103);
+}
+
+body:has(#modeToggle:checked) #shuffleBtn {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+
+    opacity: 1;
+    color: rgba(240, 248, 255, 1);
+    text-shadow: 0 0 2px rebeccapurple;
+
+    background:
+        /* 왼쪽 위 하이라이트 */
+        linear-gradient(135deg, rgba(255, 255, 255, 0.76) 0%, transparent 40%),
+        /* 메인 색상 */
+        linear-gradient(135deg,
+            rgba(201, 160, 203, 0.85) 0%,
+            rgba(159, 206, 238, 0.85) 5%,
+            rgba(255, 255, 255, 0.85) 10%,
+            rgba(243, 187, 215, 0.5) 20%,
+            rgba(198, 133, 216, 0.7) 30%,
+            rgba(252, 253, 254, 0.7) 70%,
+            rgb(245, 204, 231) 99%,
+            rgb(169, 139, 209) 100%);
+
+    background-size: 100% 100%, 145% 145%;
+    background-position: 0 0, 0% 50%;
+
+    /* 강한 흐림 효과 : 전체 색이 투명이 들어가야 표시됨 */
+    -webkit-backdrop-filter: blur(15px);
+    /* 사파리용 추가 */
+    backdrop-filter: blur(15px);
+
+    border: none;
+
+    /* 바깥 그림자 */
+    box-shadow:
+        5px 5px 10px rgba(255, 120, 120, 0.5),
+        inset 0 0 20px rgba(254, 152, 152, 0.9);
+
+    transition: color 0.3s ease, text-shadow 0.3s ease;
+}
+
+body:has(#modeToggle:checked) #shuffleBtn:hover {
+    animation: tinyShuffle 2s ease-in-out infinite;
+}
+
+/* ======================== */
+@keyframes tinyShuffle {
+    0% {
+        transform: rotate(0deg);
+    }
+
+    25% {
+        transform: rotate(-3deg);
+    }
+
+    50% {
+        transform: rotate(3deg);
+    }
+
+    75% {
+        transform: rotate(-1deg);
+    }
+
+    100% {
+        transform: rotate(0deg);
+    }
+}
